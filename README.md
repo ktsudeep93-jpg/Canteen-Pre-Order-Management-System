@@ -9,6 +9,7 @@ A small Streamlit and SQLite application that lets students pre-order food and g
 - Calculate the order total from current database prices and save item price snapshots.
 - Update order status through Placed, Preparing, Ready, Completed, and Cancelled.
 - Review daily orders and completed sales.
+- Download a date-filtered, item-level CSV of daily orders.
 - Keep menu, order, and order item data in `canteen.db`.
 
 ## Requirements
@@ -44,7 +45,7 @@ python -m unittest discover -s tests -v
 
 ## Git workflow
 
-The project starts with a base implementation commit. The additional CSV export enhancement is developed on `feature/csv-order-export`. After connecting a GitHub remote, push the feature branch with:
+The project starts with a base implementation commit. The CSV export enhancement is developed on `feature/csv-order-export`. After connecting a GitHub remote, push the feature branch with:
 
 ```powershell
 git push -u origin feature/csv-order-export

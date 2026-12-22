@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from pathlib import Path
-
 import pandas as pd
 import streamlit as st
 
@@ -16,6 +14,7 @@ from database import (
     get_daily_summary,
     get_menu_items,
     get_order_details,
+    get_order_export_rows,
     get_orders,
     initialize_database,
     set_item_availability,
@@ -135,6 +134,31 @@ def manage_orders() -> None:
         for order in orders
     ]
     st.dataframe(pd.DataFrame(table_rows), hide_index=True, use_container_width=True)
+    export_rows = get_order_export_rows(chosen_date.isoformat())
+    if export_rows:
+        export_frame = pd.DataFrame(
+            [
+                {
+                    "Order ID": row["order_id"],
+                    "Placed at": row["order_date"],
+                    "Student": row["customer_name"],
+                    "USN": row["usn"],
+                    "Status": row["status"],
+                    "Item": row["item_name"],
+                    "Quantity": row["quantity"],
+                    "Item price": row["item_price"],
+                    "Line total": row["line_total"],
+                    "Order total": row["total_amount"],
+                }
+                for row in export_rows
+            ]
+        )
+        st.download_button(
+            "Download daily orders as CSV",
+            data=export_frame.to_csv(index=False).encode("utf-8"),
+            file_name=f"canteen-orders-{chosen_date.isoformat()}.csv",
+            mime="text/csv",
+        )
 
     st.markdown("#### Update order status")
     order_ids = [order["order_id"] for order in orders]

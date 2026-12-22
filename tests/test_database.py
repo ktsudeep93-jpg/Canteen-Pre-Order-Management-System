@@ -37,6 +37,9 @@ class DatabaseWorkflowTests(unittest.TestCase):
         self.assertEqual(len(details["items"]), 2)
         self.assertEqual(details["order"]["customer_name"], "Asha Kumar")
         self.assertEqual(details["order"]["usn"], "1AB23CS045")
+        export_rows = database.get_order_export_rows(details["order"]["order_date"][:10])
+        self.assertEqual(len(export_rows), 2)
+        self.assertEqual(sum(row["line_total"] for row in export_rows), expected)
 
         database.update_order_status(order_id, "Completed")
         summary = database.get_daily_summary(details["order"]["order_date"][:10])

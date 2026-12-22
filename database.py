@@ -170,6 +170,25 @@ def get_orders(day: str) -> list[dict[str, Any]]:
         return [dict(row) for row in rows]
 
 
+def get_order_export_rows(day: str) -> list[dict[str, Any]]:
+    """Return one flat CSV-ready row per ordered menu item for a local date."""
+    with connect() as connection:
+        rows = connection.execute(
+            """
+            SELECT o.order_id, o.customer_name, o.usn, o.order_date, o.status,
+                   o.total_amount, mi.item_name, oi.quantity, oi.item_price,
+                   ROUND(oi.quantity * oi.item_price, 2) AS line_total
+            FROM orders AS o
+            JOIN order_items AS oi ON oi.order_id = o.order_id
+            JOIN menu_items AS mi ON mi.item_id = oi.item_id
+            WHERE date(o.order_date, 'localtime') = ?
+            ORDER BY o.order_date, o.order_id, mi.item_name
+            """,
+            (day,),
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+
 def get_order_details(order_id: int) -> dict[str, Any] | None:
     with connect() as connection:
         order = connection.execute("SELECT * FROM orders WHERE order_id = ?", (order_id,)).fetchone()
